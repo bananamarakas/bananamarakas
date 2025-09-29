@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelStaff - Распределение сотрудников</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Общие стили */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --border: #ddd;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --gradient: linear-gradient(135deg, #3498db, #2ecc71);
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Навигация */
+        .navbar {
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            height: 70px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .nav-logo i {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .nav-menu li a i {
+            margin-right: 8px;
+        }
+
+        .nav-menu li a:hover {
+            background-color: var(--light);
+            color: var(--primary);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        /* Основной контент */
+        .main-content {
+            padding: 20px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-header h1 {
+            font-size: 2rem;
+            color: var(--dark);
+        }
+
+        .section-header p {
+            color: var(--gray);
+            margin-top: 5px;
+        }
+
+        /* Кнопки */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-success {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        /* Карточки */
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            color: var(--dark);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Статистика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: rgba(52, 152, 219, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .stat-icon i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .stat-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Контент панели управления */
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Распределение по направлениям */
+        .direction-item {
+            margin-bottom: 15px;
+        }
+
+        .direction-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .direction-name {
+            font-weight: 500;
+        }
+
+        .direction-count {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .direction-bar {
+            height: 8px;
+            background-color: var(--light);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .direction-progress {
+            height: 100%;
+            background: var(--gradient);
+            border-radius: 4px;
+        }
+
+        /* Список сотрудников */
+        .employee-list .employee-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .employee-list .employee-item:last-child {
+            border-bottom: none;
+        }
+
+        .employee-avatar {
+            margin-right: 15px;
+        }
+
+        .employee-avatar img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+        }
+
+        .employee-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .employee-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .employee-stats {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .task-count {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .workload {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .workload.high {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .workload.medium {
+            background-color: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+
+        .workload.low {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--secondary);
+        }
+
+        /* Фильтры */
+        .filters {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background-color: white;
+        }
+
+        /* Сетка сотрудников */
+        .employees-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .employee-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .employee-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .employee-card-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .employee-card-avatar {
+            margin-right: 15px;
+        }
+
+        .employee-card-avatar img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+        }
+
+        .employee-card-info h3 {
+            margin-bottom: 5px;
+        }
+
+        .employee-card-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .employee-card-body {
+            padding: 15px 20px;
+        }
+
+        .employee-card-details {
+            margin-bottom: 15px;
+        }
+
+        .employee-card-detail {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .employee-card-detail i {
+            width: 20px;
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .employee-card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--light);
+        }
+
+        /* Задачи */
+        .tasks-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .task-column {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .task-column:hover {
+            transform: translateY(-5px);
+        }
+
+        .column-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .column-header h3 {
+            font-size: 1.1rem;
+        }
+
+        .task-count {
+            background-color: var(--light);
+            color: var(--dark);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .task-list {
+            padding: 15px;
+            min-height: 200px;
+        }
+
+        .task-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: move;
+            transition: all 0.3s;
+        }
+
+        .task-item:hover {
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .task-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .task-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .task-priority {
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .priority-high {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .priority-medium {
+            background-color: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+
+        .priority-low {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--secondary);
+        }
+
+        .task-title {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .task-description {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+
+        .task-assignee {
+            display: flex;
+            align-items: center;
+        }
+
+        .task-assignee img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .task-due {
+            color: var(--gray);
+        }
+
+        /* Формы */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: var(--dark);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Настройки */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .setting-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+        }
+
+        .setting-card h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .color-option.active {
+            border-color: var(--dark);
+        }
+
+        /* Таблицы */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        tr:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+
+        .salary-cell {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        /* Отчеты */
+        .report-filters {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            height: 300px;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .summary-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .summary-card p {
+            color: var(--gray);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .section-header .btn {
+                margin-top: 10px;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-plane"></i>
+                <span>TravelStaff</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#dashboard" class="nav-link active"><i class="fas fa-tachometer-alt"></i> Панель управления</a></li>
+                <li><a href="#employees" class="nav-link"><i class="fas fa-users"></i> Сотрудники</a></li>
+                <li><a href="#tasks" class="nav-link"><i class="fas fa-tasks"></i> Задачи</a></li>
+                <li><a href="#reports" class="nav-link"><i class="fas fa-chart-bar"></i> Отчеты</a></li>
+                <li><a href="#salaries" class="nav-link"><i class="fas fa-money-bill-wave"></i> Зарплаты</a></li>
+                <li><a href="#settings" class="nav-link"><i class="fas fa-cog"></i> Настройки</a></li>
+            </ul>
+            <div class="user-profile">
+                <img src="https://i.pravatar.cc/40" alt="Профиль">
+                <span>Администратор</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="main-content">
+        <!-- Панель управления -->
+        <section id="dashboard" class="section active">
+            <div class="section-header">
+                <div>
+                    <h1>Панель управления</h1>
+                    <p>Обзор распределения сотрудников и текущих задач</p>
+                </div>
+                <button class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Новый отчет
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-employees">24</h3>
+                        <p>Всего сотрудников</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="active-employees">18</h3>
+                        <p>Активные сотрудники</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-tasks">32</h3>
+                        <p>Текущие задачи</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-salary">1,240,500 ₽</h3>
+                        <p>Фонд оплаты труда</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Распределение по направлениям</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="distribution-chart">
+                            <div class="direction-item">
+                                <div class="direction-info">
+                                    <span class="direction-name">Европа</span>
+                                    <span class="direction-count">8 сотрудников</span>
+                                </div>
+                                <div class="direction-bar">
+                                    <div class="direction-progress" style="width: 70%"></div>
+                                </div>
+                            </div>
+                            <div class="direction-item">
+                                <div class="direction-info">
+                                    <span class="direction-name">Азия</span>
+                                    <span class="direction-count">6 сотрудников</span>
+                                </div>
+                                <div class="direction-bar">
+                                    <div class="direction-progress" style="width: 50%"></div>
+                                </div>
+                            </div>
+                            <div class="direction-item">
+                                <div class="direction-info">
+                                    <span class="direction-name">Америка</span>
+                                    <span class="direction-count">4 сотрудника</span>
+                                </div>
+                                <div class="direction-bar">
+                                    <div class="direction-progress" style="width: 33%"></div>
+                                </div>
+                            </div>
+                            <div class="direction-item">
+                                <div class="direction-info">
+                                    <span class="direction-name">Россия</span>
+                                    <span class="direction-count">6 сотрудников</span>
+                                </div>
+                                <div class="direction-bar">
+                                    <div class="direction-progress" style="width: 50%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Сотрудники с высокой нагрузкой</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="employee-list" id="high-workload-employees">
+                            <!-- Динамически заполняется -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Сотрудники -->
+        <section id="employees" class="section">
+            <div class="section-header">
+                <div>
+                    <h1>Сотрудники</h1>
+                    <p>Управление персоналом турагентства</p>
+                </div>
+                <button class="btn btn-primary" id="add-employee-btn">
+                    <i class="fas fa-plus"></i> Добавить сотрудника
+                </button>
+            </div>
+
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="department">Отдел:</label>
+                    <select id="department">
+                        <option value="all">Все отделы</option>
+                        <option value="sales">Продажи</option>
+                        <option value="operations">Операционный</option>
+                        <option value="marketing">Маркетинг</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="direction">Направление:</label>
+                    <select id="direction">
+                        <option value="all">Все направления</option>
+                        <option value="europe">Европа</option>
+                        <option value="asia">Азия</option>
+                        <option value="america">Америка</option>
+                        <option value="russia">Россия</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="status">Статус:</label>
+                    <select id="status">
+                        <option value="all">Все статусы</option>
+                        <option value="active">Активные</option>
+                        <option value="vacation">В отпуске</option>
+                        <option value="sick">На больничном</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="employees-grid" id="employees-grid">
+                <!-- Сотрудники будут добавляться динамически -->
+            </div>
+        </section>
+
+        <!-- Задачи -->
+        <section id="tasks" class="section">
+            <div class="section-header">
+                <div>
+                    <h1>Задачи</h1>
+                    <p>Распределение и управление задачами</p>
+                </div>
+                <button class="btn btn-primary" id="add-task-btn">
+                    <i class="fas fa-plus"></i> Новая задача
+                </button>
+            </div>
+
+            <div class="tasks-container">
+                <div class="task-column">
+                    <div class="column-header">
+                        <h3>Новые</h3>
+                        <span class="task-count" id="new-tasks-count">0</span>
+                    </div>
+                    <div class="task-list" id="new-tasks">
+                        <!-- Задачи будут добавляться динамически -->
+                    </div>
+                </div>
+                <div class="task-column">
+                    <div class="column-header">
+                        <h3>В работе</h3>
+                        <span class="task-count" id="in-progress-tasks-count">0</span>
+                    </div>
+                    <div class="task-list" id="in-progress-tasks">
+                        <!-- Задачи будут добавляться динамически -->
+                    </div>
+                </div>
+                <div class="task-column">
+                    <div class="column-header">
+                        <h3>На проверке</h3>
+                        <span class="task-count" id="review-tasks-count">0</span>
+                    </div>
+                    <div class="task-list" id="review-tasks">
+                        <!-- Задачи будут добавляться динамически -->
+                    </div>
+                </div>
+                <div class="task-column">
+                    <div class="column-header">
+                        <h3>Завершённые</h3>
+                        <span class="task-count" id="completed-tasks-count">0</span>
+                    </div>
+                    <div class="task-list" id="completed-tasks">
+                        <!-- Задачи будут добавляться динамически -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Отчеты -->
+        <section id="reports" class="section">
+            <div class="section-header">
+                <div>
+                    <h1>Отчеты</h1>
+                    <p>Аналитика и отчетность за период</p>
+                </div>
+                <button class="btn btn-primary" id="generate-report-btn">
+                    <i class="fas fa-download"></i> Скачать отчет
+                </button>
+            </div>
+
+            <div class="report-filters">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="report-period">Период отчета</label>
+                        <select id="report-period">
+                            <option value="current-month">Текущий месяц</option>
+                            <option value="last-month">Прошлый месяц</option>
+                            <option value="quarter">Квартал</option>
+                            <option value="year">Год</option>
+                            <option value="custom">Произвольный период</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-type">Тип отчета</label>
+                        <select id="report-type">
+                            <option value="performance">Эффективность сотрудников</option>
+                            <option value="sales">Продажи</option>
+                            <option value="workload">Нагрузка</option>
+                            <option value="financial">Финансовый</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <h3 id="report-total-sales">4,820,500 ₽</h3>
+                    <p>Общий объем продаж</p>
+                </div>
+                <div class="summary-card">
+                    <h3 id="report-completed-tasks">142</h3>
+                    <p>Выполнено задач</p>
+                </div>
+                <div class="summary-card">
+                    <h3 id="report-avg-performance">87%</h3>
+                    <p>Средняя эффективность</p>
+                </div>
+                <div class="summary-card">
+                    <h3 id="report-new-clients">28</h3>
+                    <p>Новых клиентов</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Эффективность по отделам</h2>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Отдел</th>
+                                    <th>Выполнено задач</th>
+                                    <th>Среднее время</th>
+                                    <th>Эффективность</th>
+                                    <th>Продажи</th>
+                                </tr>
+                            </thead>
+                            <tbody id="department-performance">
+                                <!-- Заполняется динамически -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Топ сотрудников месяца</h2>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Сотрудник</th>
+                                    <th>Отдел</th>
+                                    <th>Выполнено задач</th>
+                                    <th>Продажи</th>
+                                    <th>Рейтинг</th>
+                                </tr>
+                            </thead>
+                            <tbody id="top-employees">
+                                <!-- Заполняется динамически -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Зарплаты -->
+        <section id="salaries" class="section">
+            <div class="section-header">
+                <div>
+                    <h1>Зарплаты</h1>
+                    <p>Управление заработными платами сотрудников</p>
+                </div>
+                <button class="btn btn-primary" id="calculate-salaries-btn">
+                    <i class="fas fa-calculator"></i> Рассчитать зарплаты
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Текущие зарплаты сотрудников</h2>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Сотрудник</th>
+                                    <th>Должность</th>
+                                    <th>Оклад</th>
+                                    <th>Премия</th>
+                                    <th>Итого</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salaries-table">
+                                <!-- Заполняется динамически -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Настройки расчета зарплат</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="base-salary">Базовая ставка (₽/час)</label>
+                            <input type="number" id="base-salary" value="500">
+                        </div>
+                        <div class="form-group">
+                            <label for="bonus-per-task">Премия за задачу (₽)</label>
+                            <input type="number" id="bonus-per-task" value="1000">
+                        </div>
+                        <div class="form-group">
+                            <label for="bonus-per-sale">% от продаж</label>
+                            <input type="number" id="bonus-per-sale" value="5" min="0" max="100">
+                        </div>
+                    </div>
+                    <button class="btn btn-success" id="apply-salary-settings">
+                        Применить настройки
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Настройки -->
+        <section id="settings" class="section">
+            <div class="section-header">
+                <div>
+                    <h1>Настройки</h1>
+                    <p>Настройки сайта и параметры системы</p>
+                </div>
+            </div>
+
+            <div class="settings-grid">
+                <div class="setting-card">
+                    <h3>Внешний вид</h3>
+                    <div class="form-group">
+                        <label>Цветовая схема</label>
+                        <div class="color-picker">
+                            <div class="color-option active" style="background-color: #3498db;" data-color="#3498db"></div>
+                            <div class="color-option" style="background-color: #9b59b6;" data-color="#9b59b6"></div>
+                            <div class="color-option" style="background-color: #e74c3c;" data-color="#e74c3c"></div>
+                            <div class="color-option" style="background-color: #f39c12;" data-color="#f39c12"></div>
+                            <div class="color-option" style="background-color: #1abc9c;" data-color="#1abc9c"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="theme">Тема</label>
+                        <select id="theme">
+                            <option value="light">Светлая</option>
+                            <option value="dark">Темная</option>
+                            <option value="auto">Системная</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-card">
+                    <h3>Уведомления</h3>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="email-notifications" checked>
+                            Email уведомления
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="task-notifications" checked>
+                            Уведомления о задачах
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="report-notifications">
+                            Еженедельные отчеты
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setting-card">
+                    <h3>Система</h3>
+                    <div class="form-group">
+                        <label for="language">Язык</label>
+                        <select id="language">
+                            <option value="ru">Русский</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="timezone">Часовой пояс</label>
+                        <select id="timezone">
+                            <option value="+3">Москва (+3)</option>
+                            <option value="+4">Самара (+4)</option>
+                            <option value="+5">Екатеринбург (+5)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">
+                    <h2>Очистка данных</h2>
+                </div>
+                <div class="card-body">
+                    <p>Удаление всех данных о сотрудниках и задачах. Это действие нельзя отменить.</p>
+                    <button class="btn btn-danger" id="clear-data-btn">
+                        <i class="fas fa-trash"></i> Очистить все данные
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Модальное окно добавления/редактирования сотрудника -->
+    <div class="modal" id="employee-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="employee-modal-title">Добавить сотрудника</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="employee-form">
+                    <input type="hidden" id="employee-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="employee-name">Имя и фамилия</label>
+                            <input type="text" id="employee-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="employee-position">Должность</label>
+                            <input type="text" id="employee-position" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="employee-department">Отдел</label>
+                            <select id="employee-department" required>
+                                <option value="sales">Продажи</option>
+                                <option value="operations">Операционный</option>
+                                <option value="marketing">Маркетинг</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="employee-direction">Направление</label>
+                            <select id="employee-direction" required>
+                                <option value="europe">Европа</option>
+                                <option value="asia">Азия</option>
+                                <option value="america">Америка</option>
+                                <option value="russia">Россия</option>
+                                <option value="all">Все направления</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="employee-email">Email</label>
+                            <input type="email" id="employee-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="employee-phone">Телефон</label>
+                            <input type="tel" id="employee-phone" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="employee-salary">Оклад (₽)</label>
+                            <input type="number" id="employee-salary" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="employee-status">Статус</label>
+                            <select id="employee-status" required>
+                                <option value="active">Активный</option>
+                                <option value="vacation">В отпуске</option>
+                                <option value="sick">На больничном</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancel-employee">Отмена</button>
+                <button class="btn btn-primary" id="save-employee">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления задачи -->
+    <div class="modal" id="task-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Добавить задачу</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="task-form">
+                    <div class="form-group">
+                        <label for="task-title">Название задачи</label>
+                        <input type="text" id="task-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-description">Описание</label>
+                        <textarea id="task-description" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="task-priority">Приоритет</label>
+                            <select id="task-priority" required>
+                                <option value="low">Низкий</option>
+                                <option value="medium">Средний</option>
+                                <option value="high">Высокий</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-assignee">Исполнитель</label>
+                            <select id="task-assignee" required>
+                                <!-- Заполняется динамически -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-due">Срок выполнения</label>
+                        <input type="date" id="task-due" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancel-task">Отмена</button>
+                <button class="btn btn-primary" id="save-task">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные сотрудников
+        let employees = [
+            {
+                id: 1,
+                name: "Анна Петрова",
+                position: "Менеджер по Европе",
+                department: "sales",
+                direction: "europe",
+                email: "anna@travelstaff.com",
+                phone: "+7 (900) 123-45-67",
+                status: "active",
+                workload: "high",
+                tasks: 12,
+                salary: 85000,
+                bonus: 15000,
+                avatar: "https://i.pravatar.cc/150?img=1"
+            },
+            {
+                id: 2,
+                name: "Иван Сидоров",
+                position: "Менеджер по Азии",
+                department: "sales",
+                direction: "asia",
+                email: "ivan@travelstaff.com",
+                phone: "+7 (900) 234-56-78",
+                status: "active",
+                workload: "high",
+                tasks: 10,
+                salary: 82000,
+                bonus: 12000,
+                avatar: "https://i.pravatar.cc/150?img=2"
+            },
+            {
+                id: 3,
+                name: "Мария Козлова",
+                position: "Менеджер по России",
+                department: "sales",
+                direction: "russia",
+                email: "maria@travelstaff.com",
+                phone: "+7 (900) 345-67-89",
+                status: "active",
+                workload: "medium",
+                tasks: 9,
+                salary: 78000,
+                bonus: 8000,
+                avatar: "https://i.pravatar.cc/150?img=3"
+            }
+        ];
+
+        // Данные задач
+        let tasks = [
+            {
+                id: 1,
+                title: "Подготовить предложение по Италии",
+                description: "Разработать турпакет по Риму, Флоренции и Венеции",
+                priority: "high",
+                assignee: 1,
+                dueDate: "2023-06-15",
+                status: "in-progress"
+            },
+            {
+                id: 2,
+                title: "Обработать заявку на Таиланд",
+                description: "Клиент интересуется путёвкой на Пхукет",
+                priority: "medium",
+                assignee: 2,
+                dueDate: "2023-06-12",
+                status: "new"
+            }
+        ];
+
+        // Данные для отчетов
+        const reportData = {
+            totalSales: 4820500,
+            completedTasks: 142,
+            avgPerformance: 87,
+            newClients: 28,
+            departmentPerformance: [
+                { department: "Продажи", completedTasks: 89, avgTime: "2.1 дня", efficiency: "92%", sales: 3820500 },
+                { department: "Операционный", completedTasks: 38, avgTime: "1.5 дня", efficiency: "88%", sales: 0 },
+                { department: "Маркетинг", completedTasks: 15, avgTime: "3.2 дня", efficiency: "76%", sales: 0 }
+            ],
+            topEmployees: [
+                { name: "Анна Петрова", department: "Продажи", completedTasks: 24, sales: 1250000, rating: "95%" },
+                { name: "Иван Сидоров", department: "Продажи", completedTasks: 22, sales: 980000, rating: "91%" },
+                { name: "Мария Козлова", department: "Продажи", completedTasks: 19, sales: 760000, rating: "87%" }
+            ]
+        };
+
+        // Переменные для управления ID
+        let nextEmployeeId = 4;
+        let nextTaskId = 3;
+
+        // Настройки зарплат
+        let salarySettings = {
+            baseSalary: 500,
+            bonusPerTask: 1000,
+            bonusPerSale: 5
+        };
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            renderEmployees();
+            renderTasks();
+            renderSalaries();
+            renderReports();
+            setupNavigation();
+            setupFilters();
+            setupModals();
+            setupSettings();
+            updateStats();
+            renderHighWorkloadEmployees();
+        });
+
+        // Настройка навигации
+        function setupNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Убираем активный класс у всех секций и ссылок
+                    document.querySelectorAll('.section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    navLinks.forEach(link => link.classList.remove('active'));
+                    
+                    // Добавляем активный класс к целевой секции и ссылке
+                    const targetId = this.getAttribute('href').substring(1);
+                    document.getElementById(targetId).classList.add('active');
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        // Настройка фильтров
+        function setupFilters() {
+            const departmentFilter = document.getElementById('department');
+            const directionFilter = document.getElementById('direction');
+            const statusFilter = document.getElementById('status');
+            
+            [departmentFilter, directionFilter, statusFilter].forEach(filter => {
+                filter.addEventListener('change', renderEmployees);
+            });
+        }
+
+        // Настройка модальных окон
+        function setupModals() {
+            // Модальное окно сотрудника
+            const employeeModal = document.getElementById('employee-modal');
+            const addEmployeeBtn = document.getElementById('add-employee-btn');
+            const cancelEmployeeBtn = document.getElementById('cancel-employee');
+            const saveEmployeeBtn = document.getElementById('save-employee');
+            const employeeForm = document.getElementById('employee-form');
+            
+            addEmployeeBtn.addEventListener('click', () => {
+                document.getElementById('employee-modal-title').textContent = 'Добавить сотрудника';
+                employeeModal.classList.add('active');
+                employeeForm.reset();
+                document.getElementById('employee-id').value = '';
+            });
+            
+            cancelEmployeeBtn.addEventListener('click', () => {
+                employeeModal.classList.remove('active');
+            });
+            
+            saveEmployeeBtn.addEventListener('click', saveEmployee);
+            
+            // Модальное окно задачи
+            const taskModal = document.getElementById('task-modal');
+            const addTaskBtn = document.getElementById('add-task-btn');
+            const cancelTaskBtn = document.getElementById('cancel-task');
+            const saveTaskBtn = document.getElementById('save-task');
+            const taskForm = document.getElementById('task-form');
+            
+            addTaskBtn.addEventListener('click', () => {
+                // Заполняем список исполнителей
+                const assigneeSelect = document.getElementById('task-assignee');
+                assigneeSelect.innerHTML = '';
+                employees.forEach(employee => {
+                    if (employee.status === 'active') {
+                        const option = document.createElement('option');
+                        option.value = employee.id;
+                        option.textContent = employee.name;
+                        assigneeSelect.appendChild(option);
+                    }
+                });
+                
+                // Устанавливаем дату по умолчанию (через 3 дня)
+                const dueDate = new Date();
+                dueDate.setDate(dueDate.getDate() + 3);
+                document.getElementById('task-due').value = dueDate.toISOString().split('T')[0];
+                
+                taskModal.classList.add('active');
+                taskForm.reset();
+            });
+            
+            cancelTaskBtn.addEventListener('click', () => {
+                taskModal.classList.remove('active');
+            });
+            
+            saveTaskBtn.addEventListener('click', saveTask);
+            
+            // Настройки зарплат
+            document.getElementById('apply-salary-settings').addEventListener('click', function() {
+                salarySettings.baseSalary = parseInt(document.getElementById('base-salary').value);
+                salarySettings.bonusPerTask = parseInt(document.getElementById('bonus-per-task').value);
+                salarySettings.bonusPerSale = parseInt(document.getElementById('bonus-per-sale').value);
+                calculateSalaries();
+                alert('Настройки зарплат применены!');
+            });
+            
+            // Расчет зарплат
+            document.getElementById('calculate-salaries-btn').addEventListener('click', calculateSalaries);
+            
+            // Закрытие модальных окон
+            document.querySelectorAll('.modal-close').forEach(closeBtn => {
+                closeBtn.addEventListener('click', function() {
+                    this.closest('.modal').classList.remove('active');
+                });
+            });
+            
+            // Закрытие по клику вне модального окна
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.remove('active');
+                    }
+                });
+            });
+        }
+
+        // Настройка параметров
+        function setupSettings() {
+            // Цветовая схема
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.color-option').forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    const newColor = this.getAttribute('data-color');
+                    document.documentElement.style.setProperty('--primary', newColor);
+                    document.documentElement.style.setProperty('--primary-dark', darkenColor(newColor, 20));
+                });
+            });
+            
+            // Очистка данных
+            document.getElementById('clear-data-btn').addEventListener('click', function() {
+                if (confirm('Вы уверены, что хотите удалить все данные? Это действие нельзя отменить.')) {
+                    employees = [];
+                    tasks = [];
+                    nextEmployeeId = 1;
+                    nextTaskId = 1;
+                    renderEmployees();
+                    renderTasks();
+                    renderSalaries();
+                    updateStats();
+                    renderHighWorkloadEmployees();
+                    alert('Все данные были удалены.');
+                }
+            });
+        }
+
+        // Сохранение сотрудника
+        function saveEmployee() {
+            const id = document.getElementById('employee-id').value;
+            const name = document.getElementById('employee-name').value;
+            const position = document.getElementById('employee-position').value;
+            const department = document.getElementById('employee-department').value;
+            const direction = document.getElementById('employee-direction').value;
+            const email = document.getElementById('employee-email').value;
+            const phone = document.getElementById('employee-phone').value;
+            const salary = parseInt(document.getElementById('employee-salary').value);
+            const status = document.getElementById('employee-status').value;
+            
+            if (id) {
+                // Редактирование существующего сотрудника
+                const employeeIndex = employees.findIndex(emp => emp.id == id);
+                if (employeeIndex !== -1) {
+                    employees[employeeIndex] = {
+                        ...employees[employeeIndex],
+                        name,
+                        position,
+                        department,
+                        direction,
+                        email,
+                        phone,
+                        salary,
+                        status
+                    };
+                }
+            } else {
+                // Добавление нового сотрудника
+                const newEmployee = {
+                    id: nextEmployeeId++,
+                    name,
+                    position,
+                    department,
+                    direction,
+                    email,
+                    phone,
+                    salary,
+                    status,
+                    workload: "low",
+                    tasks: 0,
+                    bonus: 0,
+                    avatar: `https://i.pravatar.cc/150?img=${nextEmployeeId + 10}`
+                };
+                
+                employees.push(newEmployee);
+            }
+            
+            renderEmployees();
+            renderSalaries();
+            updateStats();
+            renderHighWorkloadEmployees();
+            
+            document.getElementById('employee-modal').classList.remove('active');
+            alert('Сотрудник успешно сохранен!');
+        }
+
+        // Сохранение задачи
+        function saveTask() {
+            const title = document.getElementById('task-title').value;
+            const description = document.getElementById('task-description').value;
+            const priority = document.getElementById('task-priority').value;
+            const assignee = parseInt(document.getElementById('task-assignee').value);
+            const dueDate = document.getElementById('task-due').value;
+            
+            const newTask = {
+                id: nextTaskId++,
+                title,
+                description,
+                priority,
+                assignee,
+                dueDate,
+                status: "new"
+            };
+            
+            tasks.push(newTask);
+            renderTasks();
+            updateStats();
+            
+            // Обновляем количество задач у сотрудника
+            const employee = employees.find(emp => emp.id === assignee);
+            if (employee) {
+                employee.tasks++;
+                if (employee.tasks > 8) employee.workload = "high";
+                else if (employee.tasks > 5) employee.workload = "medium";
+                else employee.workload = "low";
+            }
+            
+            renderHighWorkloadEmployees();
+            
+            document.getElementById('task-modal').classList.remove('active');
+            alert('Задача успешно добавлена!');
+        }
+
+        // Отображение сотрудников
+        function renderEmployees() {
+            const departmentFilter = document.getElementById('department').value;
+            const directionFilter = document.getElementById('direction').value;
+            const statusFilter = document.getElementById('status').value;
+            
+            // Фильтрация сотрудников
+            const filteredEmployees = employees.filter(employee => {
+                return (departmentFilter === 'all' || employee.department === departmentFilter) &&
+                       (directionFilter === 'all' || employee.direction === directionFilter) &&
+                       (statusFilter === 'all' || employee.status === statusFilter);
+            });
+            
+            const employeesGrid = document.getElementById('employees-grid');
+            employeesGrid.innerHTML = '';
+            
+            filteredEmployees.forEach(employee => {
+                const employeeCard = document.createElement('div');
+                employeeCard.className = 'employee-card';
+                
+                employeeCard.innerHTML = `
+                    <div class="employee-card-header">
+                        <div class="employee-card-avatar">
+                            <img src="${employee.avatar}" alt="${employee.name}">
+                        </div>
+                        <div class="employee-card-info">
+                            <h3>${employee.name}</h3>
+                            <p>${employee.position}</p>
+                        </div>
+                    </div>
+                    <div class="employee-card-body">
+                        <div class="employee-card-details">
+                            <div class="employee-card-detail">
+                                <i class="fas fa-envelope"></i>
+                                <span>${employee.email}</span>
+                            </div>
+                            <div class="employee-card-detail">
+                                <i class="fas fa-phone"></i>
+                                <span>${employee.phone}</span>
+                            </div>
+                            <div class="employee-card-detail">
+                                <i class="fas fa-tasks"></i>
+                                <span>${employee.tasks} активных задач</span>
+                            </div>
+                            <div class="employee-card-detail">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span>${formatSalary(employee.salary)} ₽</span>
+                            </div>
+                            <div class="employee-card-detail">
+                                <i class="fas fa-circle"></i>
+                                <span class="workload ${employee.workload}">${getWorkloadText(employee.workload)}</span>
+                            </div>
+                        </div>
+                        <div class="employee-card-actions">
+                            <button class="btn btn-sm btn-outline edit-employee" data-id="${employee.id}">
+                                <i class="fas fa-edit"></i> Редактировать
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-employee" data-id="${employee.id}">
+                                <i class="fas fa-trash"></i> Удалить
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                employeesGrid.appendChild(employeeCard);
+            });
+            
+            // Добавляем обработчики для кнопок редактирования
+            document.querySelectorAll('.edit-employee').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    editEmployee(id);
+                });
+            });
+            
+            // Добавляем обработчики для кнопок удаления
+            document.querySelectorAll('.delete-employee').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    if (confirm('Вы уверены, что хотите удалить этого сотрудника?')) {
+                        employees = employees.filter(emp => emp.id !== id);
+                        // Удаляем задачи этого сотрудника
+                        tasks = tasks.filter(task => task.assignee !== id);
+                        renderEmployees();
+                        renderTasks();
+                        renderSalaries();
+                        updateStats();
+                        renderHighWorkloadEmployees();
+                    }
+                });
+            });
+        }
+
+        // Редактирование сотрудника
+        function editEmployee(id) {
+            const employee = employees.find(emp => emp.id === id);
+            if (!employee) return;
+            
+            document.getElementById('employee-modal-title').textContent = 'Редактировать сотрудника';
+            document.getElementById('employee-id').value = employee.id;
+            document.getElementById('employee-name').value = employee.name;
+            document.getElementById('employee-position').value = employee.position;
+            document.getElementById('employee-department').value = employee.department;
+            document.getElementById('employee-direction').value = employee.direction;
+            document.getElementById('employee-email').value = employee.email;
+            document.getElementById('employee-phone').value = employee.phone;
+            document.getElementById('employee-salary').value = employee.salary;
+            document.getElementById('employee-status').value = employee.status;
+            
+            document.getElementById('employee-modal').classList.add('active');
+        }
+
+        // Отображение задач
+        function renderTasks() {
+            const taskColumns = {
+                'new': document.getElementById('new-tasks'),
+                'in-progress': document.getElementById('in-progress-tasks'),
+                'review': document.getElementById('review-tasks'),
+                'completed': document.getElementById('completed-tasks')
+            };
+            
+            // Очищаем колонки
+            Object.values(taskColumns).forEach(column => {
+                column.innerHTML = '';
+            });
+            
+            // Добавляем задачи в соответствующие колонки
+            tasks.forEach(task => {
+                const assignee = employees.find(emp => emp.id === task.assignee);
+                if (!assignee) return;
+                
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item';
+                taskItem.draggable = true;
+                taskItem.dataset.taskId = task.id;
+                
+                taskItem.innerHTML = `
+                    <div class="task-item-header">
+                        <span class="task-priority priority-${task.priority}">
+                            ${task.priority === 'high' ? 'Высокий' : task.priority === 'medium' ? 'Средний' : 'Низкий'}
+                        </span>
+                        <button class="btn btn-sm btn-outline delete-task" data-id="${task.id}" style="padding: 2px 6px; font-size: 0.7rem;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-description">${task.description}</div>
+                    <div class="task-footer">
+                        <div class="task-assignee">
+                            <img src="${assignee.avatar}" alt="${assignee.name}">
+                            <span>${assignee.name.split(' ')[0]}</span>
+                        </div>
+                        <div class="task-due">${formatDate(task.dueDate)}</div>
+                    </div>
+                `;
+                
+                taskColumns[task.status].appendChild(taskItem);
+            });
+            
+            // Обновляем счетчики задач
+            updateTaskCounters();
+            
+            // Настройка перетаскивания задач
+            setupTaskDragAndDrop();
+            
+            // Добавляем обработчики для кнопок удаления задач
+            document.querySelectorAll('.delete-task').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    if (confirm('Вы уверены, что хотите удалить эту задачу?')) {
+                        tasks = tasks.filter(task => task.id !== id);
+                        renderTasks();
+                        updateStats();
+                    }
+                });
+            });
+        }
+
+        // Отображение зарплат
+        function renderSalaries() {
+            const salariesTable = document.getElementById('salaries-table');
+            salariesTable.innerHTML = '';
+            
+            employees.forEach(employee => {
+                const totalSalary = employee.salary + (employee.bonus || 0);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div style="display: flex; align-items: center;">
+                            <img src="${employee.avatar}" alt="${employee.name}" style="width: 30px; height: 30px; border-radius: 50%; margin-right: 10px;">
+                            ${employee.name}
+                        </div>
+                    </td>
+                    <td>${employee.position}</td>
+                    <td class="salary-cell">${formatSalary(employee.salary)} ₽</td>
+                    <td class="salary-cell">${formatSalary(employee.bonus || 0)} ₽</td>
+                    <td class="salary-cell">${formatSalary(totalSalary)} ₽</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline edit-salary" data-id="${employee.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                `;
+                
+                salariesTable.appendChild(row);
+            });
+            
+            // Добавляем обработчики для кнопок редактирования зарплат
+            document.querySelectorAll('.edit-salary').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    editEmployee(id);
+                });
+            });
+        }
+
+        // Отображение отчетов
+        function renderReports() {
+            // Обновляем сводные данные
+            document.getElementById('report-total-sales').textContent = formatSalary(reportData.totalSales) + ' ₽';
+            document.getElementById('report-completed-tasks').textContent = reportData.completedTasks;
+            document.getElementById('report-avg-performance').textContent = reportData.avgPerformance + '%';
+            document.getElementById('report-new-clients').textContent = reportData.newClients;
+            
+            // Заполняем таблицу эффективности отделов
+            const departmentTable = document.getElementById('department-performance');
+            departmentTable.innerHTML = '';
+            
+            reportData.departmentPerformance.forEach(dept => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${dept.department}</td>
+                    <td>${dept.completedTasks}</td>
+                    <td>${dept.avgTime}</td>
+                    <td>${dept.efficiency}</td>
+                    <td>${dept.sales ? formatSalary(dept.sales) + ' ₽' : '-'}</td>
+                `;
+                departmentTable.appendChild(row);
+            });
+            
+            // Заполняем таблицу топ сотрудников
+            const topEmployeesTable = document.getElementById('top-employees');
+            topEmployeesTable.innerHTML = '';
+            
+            reportData.topEmployees.forEach(emp => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${emp.name}</td>
+                    <td>${emp.department}</td>
+                    <td>${emp.completedTasks}</td>
+                    <td>${emp.sales ? formatSalary(emp.sales) + ' ₽' : '-'}</td>
+                    <td>${emp.rating}</td>
+                `;
+                topEmployeesTable.appendChild(row);
+            });
+        }
+
+        // Расчет зарплат
+        function calculateSalaries() {
+            employees.forEach(employee => {
+                // Базовая зарплата
+                let bonus = 0;
+                
+                // Премия за задачи
+                bonus += employee.tasks * salarySettings.bonusPerTask;
+                
+                // Премия от продаж (для отдела продаж)
+                if (employee.department === 'sales') {
+                    // Генерируем случайные продажи для демонстрации
+                    const sales = Math.floor(Math.random() * 500000) + 100000;
+                    bonus += sales * (salarySettings.bonusPerSale / 100);
+                }
+                
+                employee.bonus = Math.round(bonus);
+            });
+            
+            renderSalaries();
+            updateStats();
+            alert('Зарплаты пересчитаны!');
+        }
+
+        // Настройка перетаскивания задач
+        function setupTaskDragAndDrop() {
+            const taskItems = document.querySelectorAll('.task-item');
+            const taskColumns = document.querySelectorAll('.task-column .task-list');
+            
+            taskItems.forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+            });
+            
+            taskColumns.forEach(column => {
+                column.addEventListener('dragover', handleDragOver);
+                column.addEventListener('drop', handleDrop);
+            });
+        }
+
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.taskId);
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const taskId = e.dataTransfer.getData('text/plain');
+            const taskItem = document.querySelector(`[data-task-id="${taskId}"]`);
+            const dragging = document.querySelector('.dragging');
+            
+            if (dragging && taskItem) {
+                // Определяем новый статус задачи на основе колонки
+                const column = e.target.closest('.task-list');
+                let newStatus = '';
+                
+                if (column.id === 'new-tasks') {
+                    newStatus = 'new';
+                } else if (column.id === 'in-progress-tasks') {
+                    newStatus = 'in-progress';
+                } else if (column.id === 'review-tasks') {
+                    newStatus = 'review';
+                } else if (column.id === 'completed-tasks') {
+                    newStatus = 'completed';
+                }
+                
+                // Обновляем статус задачи в данных
+                const taskIndex = tasks.findIndex(task => task.id == taskId);
+                if (taskIndex !== -1) {
+                    tasks[taskIndex].status = newStatus;
+                }
+                
+                // Перемещаем задачу в новую колонку
+                column.appendChild(taskItem);
+                taskItem.classList.remove('dragging');
+                
+                // Обновляем счетчики задач
+                updateTaskCounters();
+            }
+        }
+
+        // Обновление счетчиков задач
+        function updateTaskCounters() {
+            const counters = {
+                'new': document.getElementById('new-tasks-count'),
+                'in-progress': document.getElementById('in-progress-tasks-count'),
+                'review': document.getElementById('review-tasks-count'),
+                'completed': document.getElementById('completed-tasks-count')
+            };
+            
+            Object.keys(counters).forEach(status => {
+                const count = tasks.filter(task => task.status === status).length;
+                counters[status].textContent = count;
+            });
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            document.getElementById('total-employees').textContent = employees.length;
+            document.getElementById('active-employees').textContent = employees.filter(emp => emp.status === 'active').length;
+            document.getElementById('total-tasks').textContent = tasks.length;
+            
+            // Расчет общего фонда оплаты труда
+            const totalSalary = employees.reduce((sum, emp) => sum + emp.salary + (emp.bonus || 0), 0);
+            document.getElementById('total-salary').textContent = formatSalary(totalSalary) + ' ₽';
+        }
+
+        // Отображение сотрудников с высокой нагрузкой
+        function renderHighWorkloadEmployees() {
+            const highWorkloadContainer = document.getElementById('high-workload-employees');
+            highWorkloadContainer.innerHTML = '';
+            
+            const highWorkloadEmployees = employees
+                .filter(emp => emp.workload === 'high' || emp.workload === 'medium')
+                .sort((a, b) => b.tasks - a.tasks)
+                .slice(0, 3);
+            
+            if (highWorkloadEmployees.length === 0) {
+                highWorkloadContainer.innerHTML = '<p>Нет сотрудников с высокой нагрузкой</p>';
+                return;
+            }
+            
+            highWorkloadEmployees.forEach(employee => {
+                const employeeItem = document.createElement('div');
+                employeeItem.className = 'employee-item';
+                
+                employeeItem.innerHTML = `
+                    <div class="employee-avatar">
+                        <img src="${employee.avatar}" alt="${employee.name}">
+                    </div>
+                    <div class="employee-info">
+                        <h4>${employee.name}</h4>
+                        <p>${employee.position}</p>
+                    </div>
+                    <div class="employee-stats">
+                        <span class="task-count">${employee.tasks} задач</span>
+                        <div class="workload ${employee.workload}">${getWorkloadText(employee.workload)}</div>
+                    </div>
+                `;
+                
+                highWorkloadContainer.appendChild(employeeItem);
+            });
+        }
+
+        // Вспомогательные функции
+        function formatDate(dateString) {
+            const options = { day: 'numeric', month: 'short' };
+            return new Date(dateString).toLocaleDateString('ru-RU', options);
+        }
+
+        function formatSalary(amount) {
+            return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        }
+
+        function getWorkloadText(workload) {
+            switch(workload) {
+                case 'high': return 'Высокая';
+                case 'medium': return 'Средняя';
+                case 'low': return 'Низкая';
+                default: return 'Неизвестно';
+            }
+        }
+
+        function darkenColor(color, percent) {
+            const num = parseInt(color.replace("#", ""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) - amt;
+            const G = (num >> 8 & 0x00FF) - amt;
+            const B = (num & 0x0000FF) - amt;
+            return "#" + (0x1000000 + (R < 0 ? 0 : R) * 0x10000 + (G < 0 ? 0 : G) * 0x100 + (B < 0 ? 0 : B)).toString(16).slice(1);
+        }
+    </script>
+</body>
+</html>
